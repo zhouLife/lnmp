@@ -35,7 +35,7 @@ NgxDevelKit='ngx_devel_kit-0.3.3'
 #       (必须修改 nginx.sh 是为了在编译前最后一毫秒强行拦截并钉死版本，防止官方自带的 
 #        二进制工具 version_compare 在内存中恶意将版本号篡改覆盖为 Mainline 版)。
 # ========================================================================
-Nginx_Ver='nginx-1.30.2'
+Nginx_Ver='nginx-1.30.9'
 NgxFancyIndex_Ver='ngx-fancyindex-0.5.2'
 if [ "${DBSelect}" = "1" ]; then
     Mysql_Ver='mysql-5.1.73'
@@ -83,16 +83,18 @@ elif [ "${PHPSelect}" = "10" ]; then
 elif [ "${PHPSelect}" = "11" ]; then
     Php_Ver='php-8.0.30'
 elif [ "${PHPSelect}" = "12" ]; then
-    Php_Ver='php-8.1.29'
+    Php_Ver='php-8.1.34'
 elif [ "${PHPSelect}" = "13" ]; then
-    Php_Ver='php-8.2.23'
+    Php_Ver='php-8.2.37'
 elif [ "${PHPSelect}" = "14" ]; then
-    Php_Ver='php-8.3.11'
-# ===== 新增 PHP 8.4 和 8.5 的硬编码版本 =====
+    Php_Ver='php-8.3.38'
+# ===== PHP 8.4 / 8.5 / 8.6 最新无漏洞安全版本 (2026-12-17 安全发布) =====
 elif [ "${PHPSelect}" = "15" ]; then
-    Php_Ver='php-8.4.22'
+    Php_Ver='php-8.4.29'
 elif [ "${PHPSelect}" = "16" ]; then
-    Php_Ver='php-8.5.7'
+    Php_Ver='php-8.5.14'
+elif [ "${PHPSelect}" = "17" ]; then
+    Php_Ver='php-8.6.1'
 fi
 if [[ "${PHPSelect}" =~ ^[123]$ ]]; then
     PhpMyAdmin_Ver='phpMyAdmin-4.0.10.20-all-languages'

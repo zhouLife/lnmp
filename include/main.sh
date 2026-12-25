@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 DB_Info=('MySQL 5.1.73' 'MySQL 5.5.62' 'MySQL 5.6.51' 'MySQL 5.7.44' 'MySQL 8.0.39' 'MySQL 8.4.2' 'MariaDB 5.5.68' 'MariaDB 10.4.34' 'MariaDB 10.5.26' 'MariaDB 10.6.19' 'MariaDB 10.11.9')
-PHP_Info=('PHP 5.2.17' 'PHP 5.3.29' 'PHP 5.4.45' 'PHP 5.5.38' 'PHP 5.6.40' 'PHP 7.0.33' 'PHP 7.1.33' 'PHP 7.2.34' 'PHP 7.3.33' 'PHP 7.4.33' 'PHP 8.0.30' 'PHP 8.1.29' 'PHP 8.2.23' 'PHP 8.3.11' 'PHP 8.4.22' 'PHP 8.5.7')
+PHP_Info=('PHP 5.2.17' 'PHP 5.3.29' 'PHP 5.4.45' 'PHP 5.5.38' 'PHP 5.6.40' 'PHP 7.0.33' 'PHP 7.1.33' 'PHP 7.2.34' 'PHP 7.3.33' 'PHP 7.4.33' 'PHP 8.0.30' 'PHP 8.1.34' 'PHP 8.2.37' 'PHP 8.3.38' 'PHP 8.4.29' 'PHP 8.5.14' 'PHP 8.6.1')
 Apache_Info=('Apache 2.2.34' 'Apache 2.4.62')
 
 Database_Selection()
@@ -378,53 +378,55 @@ PHP_Selection()
     if [ -z ${PHPSelect} ]; then
         echo "==========================="
 
-        PHPSelect="5"
-        Echo_Yellow "You have 16 options for your PHP install."
-        echo "1: Install PHP 5.2.17"
-        echo "2: Install PHP 5.3.29"
-        echo "3: Install PHP 5.4.45"
-        echo "4: Install PHP 5.5.38"
-        echo "5: Install PHP 5.6.40 (Default)"
-        echo "6: Install PHP 7.0.33"
-        echo "7: Install PHP 7.1.33"
-        echo "8: Install PHP 7.2.34"
-        echo "9: Install PHP 7.3.33"
-        echo "10: Install PHP 7.4.33"
-        echo "11: Install PHP 8.0.30"
-        echo "12: Install PHP 8.1.29"
-        echo "13: Install PHP 8.2.23"
-        echo "14: Install PHP 8.3.11"
-        echo "15: Install PHP 8.4.22"
-        echo "16: Install PHP 8.5.7"
-        read -p "Enter your choice (1-16): " PHPSelect
+        PHPSelect="15"
+        Echo_Yellow "You have 17 options for your PHP install."
+        echo "1: Install ${PHP_Info[0]} [EOL]"
+        echo "2: Install ${PHP_Info[1]} [EOL]"
+        echo "3: Install ${PHP_Info[2]} [EOL]"
+        echo "4: Install ${PHP_Info[3]} [EOL]"
+        echo "5: Install ${PHP_Info[4]} [EOL]"
+        echo "6: Install ${PHP_Info[5]} [EOL]"
+        echo "7: Install ${PHP_Info[6]} [EOL]"
+        echo "8: Install ${PHP_Info[7]} [EOL]"
+        echo "9: Install ${PHP_Info[8]} [EOL]"
+        echo "10: Install ${PHP_Info[9]} [EOL]"
+        echo "11: Install ${PHP_Info[10]} [EOL]"
+        echo "12: Install ${PHP_Info[11]} [EOL]"
+        echo "13: Install ${PHP_Info[12]} [Security EOL 2026-12-31]"
+        echo "14: Install ${PHP_Info[13]}"
+        echo "15: Install ${PHP_Info[14]} (Default)"
+        echo "16: Install ${PHP_Info[15]}"
+        echo "17: Install ${PHP_Info[16]}"
+        read -p "Enter your choice (1-17): " PHPSelect
     fi
 
     case "${PHPSelect}" in
     1)
-        echo "You will install PHP 5.2.17"
+        echo "You will install ${PHP_Info[0]}"
         if [[ "${DBSelect}" = 0 ]]; then
             echo "You didn't select MySQL/MariaDB can't select PHP 5.2.17!"
             exit 1
         fi
         ;;
-    2) echo "You will install PHP 5.3.29" ;;
-    3) echo "You will Install PHP 5.4.45" ;;
-    4) echo "You will install PHP 5.5.38" ;;
-    5) echo "You will install PHP 5.6.40" ;;
-    6) echo "You will install PHP 7.0.33" ;;
-    7) echo "You will install PHP 7.1.33" ;;
-    8) echo "You will install PHP 7.2.34" ;;
-    9) echo "You will install PHP 7.3.33" ;;
-    10) echo "You will install PHP 7.4.33" ;;
-    11) echo "You will install PHP 8.0.30" ;;
-    12) echo "You will install PHP 8.1.29" ;;
-    13) echo "You will install PHP 8.2.23" ;;
-    14) echo "You will install PHP 8.3.11" ;;
-    15) echo "You will install PHP 8.4.22" ;;
-    16) echo "You will install PHP 8.5.7" ;;
+    2) echo "You will install ${PHP_Info[1]}" ;;
+    3) echo "You will Install ${PHP_Info[2]}" ;;
+    4) echo "You will install ${PHP_Info[3]}" ;;
+    5) echo "You will install ${PHP_Info[4]}" ;;
+    6) echo "You will install ${PHP_Info[5]}" ;;
+    7) echo "You will install ${PHP_Info[6]}" ;;
+    8) echo "You will install ${PHP_Info[7]}" ;;
+    9) echo "You will install ${PHP_Info[8]}" ;;
+    10) echo "You will install ${PHP_Info[9]}" ;;
+    11) echo "You will install ${PHP_Info[10]}" ;;
+    12) echo "You will install ${PHP_Info[11]}" ;;
+    13) echo "You will install ${PHP_Info[12]}" ;;
+    14) echo "You will install ${PHP_Info[13]}" ;;
+    15) echo "You will install ${PHP_Info[14]}" ;;
+    16) echo "You will install ${PHP_Info[15]}" ;;
+    17) echo "You will install ${PHP_Info[16]}" ;;
     *)
-        echo "No input,You will install PHP 5.6.40"
-        PHPSelect="5"
+        echo "No input,You will install ${PHP_Info[14]}"
+        PHPSelect="15"
     esac
 }
 
@@ -735,11 +737,11 @@ Download_Files()
     local FileName=$2
     
     # ========================================================================
-    #  【方法 B 智能劫持通道】：利用正则通配符智能匹配 PHP 8.4 和 8.5 的任意小版本
+    #  【方法 B 智能劫持通道】：利用正则通配符智能匹配 PHP 8.2 - 8.6 的任意小版本
     # ========================================================================
-    # 只要发现文件名是以 php-8.4. 或者 php-8.5. 开头的 tar.gz 压缩包，
-    # 无论小版本号是什么，一律自动劫持并重定向到 PHP 官方全球分发源，绝不走 404 的旧镜像站！
-    if [[ "${FileName}" =~ ^php-8\.[45]\..*\.tar\.gz$ ]]; then
+    # 只要发现文件名是以 php-8.2. ~ php-8.6. 开头的源码压缩包，
+    # 无论小版本号是什么，一律自动重定向到 PHP 官方全球分发源，绝不走 404 的旧镜像站！
+    if [[ "${FileName}" =~ ^php-8\.[2-6]\..*\.tar\.(gz|bz2|xz)$ ]]; then
         URL="https://www.php.net/distributions/${FileName}"
         Echo_Green "[+] Smart hijacking triggered! Redirecting ${FileName} to PHP Official Source..."
     fi
@@ -900,7 +902,7 @@ Check_CMPT()
             exit 1
         fi
     fi
-    if [[ "${PHPSelect}" =~ ^1[0-3]$ ]]; then
+    if [[ "${PHPSelect}" =~ ^1[0-7]$ ]]; then
         if echo "${Ubuntu_Version}" | grep -Eqi "^1[0-7]\." || echo "${Debian_Version}" | grep -Eqi "^[4-8]" || echo "${Raspbian_Version}" | grep -Eqi "^[4-8]" || echo "${CentOS_Version}" | grep -Eqi "^[4-6]"  || echo "${RHEL_Version}" | grep -Eqi "^[4-6]" || echo "${Fedora_Version}" | grep -Eqi "^2[0-3]"; then
             Echo_Red "PHP 7.4 and PHP 8.* please use latest linux distributions!"
             exit 1

@@ -11,6 +11,15 @@ LNMP一键安装包是一个用Linux Shell编写的可以为CentOS/RHEL/Fedora/D
 * 去除了自动获取服务器所在地，相关设置移动至lnmp.conf > " country='US' " 默认US。大陆用户可以修改将US为CN，mariadb将从USTC镜像获取。
 * 由于去除了下载镜像，SourceGuardian以及ionCube安装失效，如有需求可以通过修改lnmp.conf中" Download_Mirror='https://soft.vpser.net' "恢复lnmp.org下载镜像即可安装。
 * Nginx Lua以及Zend无法在线获取，可以在release下载自带lua以及zend的包安装。
+* **默认软件版本与安全更新（2026-12 更新）**：
+  * **Nginx**：默认安装最新稳定版 **`nginx-1.30.9`**。
+  * **PHP**：默认安装最新安全修复版 **`PHP 8.4.29`**，完整支持安装、升级与多版本共存（`./install.sh mphp` / `./upgrade.sh mphp`）到 **PHP 8.2.37 / 8.3.38 / 8.4.29 / 8.5.14 / 8.6.1**。
+  * **安全漏洞修复说明**：上述 PHP 8.2–8.6 版本均已更新至 **2026 年 12 月 17 日**官方安全发布版，修复了 2026 年下半年披露的多项高危/严重安全漏洞（包括 `CVE-2026-151113`、`CVE-2026-150630`、`CVE-2026-150691`、`CVE-2026-151070`、`CVE-2026-128988` 等）。
+    * 生产环境**强烈建议选择 PHP 8.3.38 / 8.4.29（默认）/ 8.5.14 / 8.6.1**。
+    * PHP 8.2.37 虽已包含 2026-12-17 安全补丁，但 8.2 分支将于 2026-12-31 停止官方安全维护，建议尽快迁移至 8.3+。
+    * PHP 5.2–8.1 均已停止官方维护（EOL），仅保留用于兼容旧项目，**请勿在公网生产环境使用**。
+  * **PHP 8.4+ / 8.5+ 编译适配**：PHP 8.4 起官方移除了内置 `imap` 扩展（脚本已自动跳过）；PHP 8.5 / 8.6 起 OPcache 已内置到 PHP 核心（编译脚本与 `./addons.sh install opcache` 已同步适配，不再传递已移除的 `--enable-opcache` 参数和 `zend_extension="opcache.so"`）。
+  * **MySQL / MariaDB**：保持原版默认选项不变。
 * 虽然并没有修改脚本的逻辑，但是使用魔改版请不要去 https://bbs.vpser.net/forum-25-1.html 反馈。
 
 ## LNMP一键安装包有哪些功能？
@@ -33,17 +42,27 @@ LNMP一键安装包是一个用Linux Shell编写的可以为CentOS/RHEL/Fedora/D
 
 如断线可使用`screen -r lnmp` 恢复。**详细安装教程参考：<https://lnmp.org/install.html>**
 
-## 修改初始NGINX安装版本 以及修改php初始安装版本
-修改初始NGINX安装版本 需要修改 include/version.sh 代码中的 `Nginx_Ver='nginx-1.30.2'` 
-修改自己想要安装的版本号 继续打开 lnmp/include/nginx.sh 
-文件代码中的以下2处和version.sh中打版本保持一致性
+## 修改初始NGINX安装版本 以及修改PHP初始安装版本
 
-`Nginx_Ver="nginx-1.30.2"`
-`Nginx_Version="1.30.2"`
+### 默认内置版本一览（2026-12）
+* **Nginx（最新稳定版）**：`nginx-1.30.9`
+* **PHP（推荐安全无漏洞版本）**：
+  * 序号 `13`：`php-8.2.37`（含 2026-12-17 安全修复，2026-12-31 停止安全支持）
+  * 序号 `14`：`php-8.3.38`（安全维护中）
+  * 序号 `15`：`php-8.4.29`（**默认安装**，安全维护中）
+  * 序号 `16`：`php-8.5.14`（安全维护中，内置 OPcache）
+  * 序号 `17`：`php-8.6.1`（最新主分支，安全维护中，内置 OPcache）
+* **MySQL / MariaDB**：保持默认选项（交互安装默认序号 `2`，可按需选择 MySQL 5.7 / 8.0 / 8.4 或 MariaDB 10.4–10.11）。
 
-nginx版本号查看 https://nginx.org/en/download.html
-
-修改php初始安装版本version.sh 在91行左右15和16可以修改成自己想要的php版本号https://www.php.net/
+### 手动修改默认版本号的方法
+1. **修改初始 Nginx 安装版本**：需要同时修改以下 2 处保持一致：
+   * `include/version.sh` 中的 `Nginx_Ver='nginx-1.30.9'`
+   * `include/nginx.sh` 中的 `Nginx_Ver="nginx-1.30.9"` 和 `Nginx_Version="1.30.9"`
+   * Nginx 官方稳定版版本号查看：<https://nginx.org/en/download.html>
+2. **修改初始 PHP 安装版本**：
+   * 在 `include/version.sh`（第 85–99 行附近，序号 `12`–`17`）修改对应的 `Php_Ver='php-8.x.x'`
+   * 同时同步更新 `include/main.sh` 顶部 `PHP_Info` 数组中的显示版本号
+   * PHP 官方版本号与安全维护周期查看：<https://www.php.net/downloads.php> 与 <https://www.php.net/supported-versions.php>
 
 
 ## 常用功能说明
@@ -126,32 +145,35 @@ Bin | (非必选)MySQL 5.7-8.0/MariaDB使用二进制方式安装，y 或 n，�
 
 * 各程序版本对应序号
 
-MySQL版本 | 对应序号 | PHP版本 | 对应序号 | 内存分配器 | 对应序号 | Apache版本 | 对应序号
+MySQL/MariaDB版本 | 对应序号 | PHP版本 | 对应序号 | 内存分配器 | 对应序号 | Apache版本 | 对应序号
 :------: | :------: | :------: | :------: | :------: | :--------: | :--------: | :--------:
-MySQL 5.1 | 1 | PHP 5.2 | 1 | 不安装 | 1 | Apache 2.2 | 1
-MySQL 5.5 | 2 | PHP 5.3 | 2 | Jemalloc | 2 | Apache 2.4 | 2
-MySQL 5.6 | 3 | PHP 5.4 | 3 | TCMalloc | 3 | |
-MySQL 5.7 | 4 | PHP 5.5 | 4 | | | |
-MySQL 8.0 | 5 | PHP 5.6 | 5 | | | |
-MySQL 8.4 | 6 | PHP 8.0 | 11 | | | |
-MariaDB 5.5 | 7 | PHP 7.0 | 6 | | | |
-MariaDB 10.4 | 8 | PHP 7.1 | 7 | | | |
-MariaDB 10.5 | 9 | PHP 7.2 | 8 | | | |
-MariaDB 10.6 | 10 | PHP 7.3 | 9 | | | |
-MariaDB 10.11 | 11 | PHP 7.4 | 10 | | | |
-不安装数据库 | 0 | PHP 8.1 | 12 | | | |
-| | | PHP 8.2 | 13 | | | |
-| | | PHP 8.3 | 14 | | | |
+MySQL 5.1 | 1 | PHP 5.2.17 [EOL] | 1 | 不安装 | 1 | Apache 2.2 | 1
+MySQL 5.5 (默认) | 2 | PHP 5.3.29 [EOL] | 2 | Jemalloc | 2 | Apache 2.4 | 2
+MySQL 5.6 | 3 | PHP 5.4.45 [EOL] | 3 | TCMalloc | 3 | |
+MySQL 5.7 | 4 | PHP 5.5.38 [EOL] | 4 | | | |
+MySQL 8.0 | 5 | PHP 5.6.40 [EOL] | 5 | | | |
+MySQL 8.4 | 6 | PHP 7.0.33 [EOL] | 6 | | | |
+MariaDB 5.5 | 7 | PHP 7.1.33 [EOL] | 7 | | | |
+MariaDB 10.4 | 8 | PHP 7.2.34 [EOL] | 8 | | | |
+MariaDB 10.5 | 9 | PHP 7.3.33 [EOL] | 9 | | | |
+MariaDB 10.6 | 10 | PHP 7.4.33 [EOL] | 10 | | | |
+MariaDB 10.11 | 11 | PHP 8.0.30 [EOL] | 11 | | | |
+不安装数据库 | 0 | PHP 8.1.34 [EOL] | 12 | | | |
+| | | PHP 8.2.37 [2026-12-31 EOL] | 13 | | | |
+| | | PHP 8.3.38 (推荐) | 14 | | | |
+| | | **PHP 8.4.29 (默认/推荐)** | 15 | | | |
+| | | PHP 8.5.14 (推荐) | 16 | | | |
+| | | PHP 8.6.1 (最新) | 17 | | | |
 
-* 以LNMP模式，默认选项安装MySQL 5.5、MySQL root密码设置为lnmp.org、启用InnoDB、PHP 5.6、不安装内存分配器为例，先执行([建议先运行screen](https://www.vpser.net/manage/run-screen-lnmp.html))，再下载解压lnmp安装包：
+* 以 LNMP 模式安装默认数据库（MySQL 5.5）、MySQL root 密码设置为 `your_password`、启用 InnoDB、安装 **PHP 8.4.29（无漏洞安全版）**、Nginx 1.30.9、不安装内存分配器为例，先执行 `screen -S lnmp`，再克隆本仓库：
 
-`wget http://soft.lnmp.com/lnmp/lnmp2.0.tar.gz -cO lnmp2.0.tar.gz && tar zxf lnmp2.0.tar.gz && cd lnmp2.0`
+`git clone https://github.com/zhouLife/lnmp.git && cd lnmp`
 
 然后设置无人值守参数并安装：
 
-`LNMP_Auto="y" DBSelect="2" DB_Root_Password="lnmp.org" InstallInnodb="y" PHPSelect="5" SelectMalloc="1" ./install.sh lnmp`
+`LNMP_Auto="y" DBSelect="2" DB_Root_Password="your_password" InstallInnodb="y" PHPSelect="15" SelectMalloc="1" ./install.sh lnmp`
 
-(如果缺失参数的话还是会有要求选择缺失选项的提示)。
+(如果缺失参数的话还是会有要求选择缺失选项的提示；如需安装 PHP 8.5.14 或 PHP 8.6.1，将 `PHPSelect` 改为 `16` 或 `17` 即可)。
 
 ### 卸载
 * 卸载LNMP、LNMPA或LAMP可执行：`./uninstall.sh` 按提示选择即可卸载。

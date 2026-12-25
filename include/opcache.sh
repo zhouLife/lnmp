@@ -60,6 +60,19 @@ opcache.revalidate_freq=60
 opcache.fast_shutdown=1
 opcache.enable_cli=1
 EOF
+    elif echo "${Cur_PHP_Version}" | grep -Eqi '^8\.[5-9]\.'; then
+        cat >${PHP_Path}/conf.d/004-opcache.ini<<EOF
+[Zend Opcache]
+opcache.enable=1
+opcache.memory_consumption=128
+opcache.interned_strings_buffer=8
+opcache.max_accelerated_files=4000
+opcache.revalidate_freq=60
+opcache.enable_cli=1
+
+opcache.jit = 1255
+opcache.jit_buffer_size = 64M
+EOF
     elif echo "${Cur_PHP_Version}" | grep -Eqi '^8.'; then
         cat >${PHP_Path}/conf.d/004-opcache.ini<<EOF
 [Zend Opcache]
@@ -85,7 +98,7 @@ EOF
     echo "Copy Opcache Control Panel..."
     \cp ${cur_dir}/conf/ocp.php ${Default_Website_Dir}/ocp.php
     Restart_PHP
-    if [ -s "${zend_ext}" ]; then
+    if [ -s "${zend_ext}" ] || ( echo "${Cur_PHP_Version}" | grep -Eqi '^8\.[5-9]\.' && ${PHP_Path}/bin/php -m | grep -qi "Zend OPcache" ); then
         Echo_Green "====== Opcache install completed ======"
         Echo_Green "Opcache installed successfully, enjoy it!"
         exit 0
