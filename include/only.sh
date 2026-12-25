@@ -51,6 +51,7 @@ Install_Only_Nginx()
     rm -rf ${cur_dir}/src/${Nginx_Ver}
     [[ -d "${cur_dir}/src/${Openssl_Ver}" ]] && rm -rf ${cur_dir}/src/${Openssl_Ver}
     [[ -d "${cur_dir}/src/${Openssl_New_Ver}" ]] && rm -rf ${cur_dir}/src/${Openssl_New_Ver}
+    [[ -d "${cur_dir}/src/${Openssl_3_Ver}" ]] && rm -rf ${cur_dir}/src/${Openssl_3_Ver}
     StartOrStop start nginx
     Add_Iptables_Rules
     \cp ${cur_dir}/conf/index.html ${Default_Website_Dir}/index.html

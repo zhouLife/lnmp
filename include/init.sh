@@ -655,6 +655,7 @@ EOF
     ln -sf /usr/local/freetype/include/freetype2/* /usr/include/
     cd ${cur_dir}/src/
     rm -rf ${cur_dir}/src/${Freetype_Ver}
+    rm -rf ${cur_dir}/src/${Freetype_New_Ver}
 }
 
 Install_Curl()
@@ -847,7 +848,8 @@ Install_Nghttp2()
     if [[ ! -s /usr/local/nghttp2/lib/libnghttp2.so || ! -s /usr/local/nghttp2/include/nghttp2/nghttp2.h ]]; then
         Echo_Blue "[+] Installing ${Nghttp2_Ver}"
         cd ${cur_dir}/src
-        Download_Files https://ftp.osuosl.org/pub/blfs/conglomeration/nghttp2/${Nghttp2_Ver}.tar.xz ${Nghttp2_Ver}.tar.xz
+        Nghttp2_Num=${Nghttp2_Ver#nghttp2-}
+        Download_Files https://github.com/nghttp2/nghttp2/releases/download/v${Nghttp2_Num}/${Nghttp2_Ver}.tar.xz ${Nghttp2_Ver}.tar.xz
         [[ -d "${Nghttp2_Ver}" ]] && rm -rf ${Nghttp2_Ver}
         Tar_Cd ${Nghttp2_Ver}.tar.xz ${Nghttp2_Ver}
         ./configure --prefix=/usr/local/nghttp2

@@ -12,13 +12,23 @@ LNMP一键安装包是一个用Linux Shell编写的可以为CentOS/RHEL/Fedora/D
 * 由于去除了下载镜像，SourceGuardian以及ionCube安装失效，如有需求可以通过修改lnmp.conf中" Download_Mirror='https://soft.vpser.net' "恢复lnmp.org下载镜像即可安装。
 * Nginx Lua以及Zend无法在线获取，可以在release下载自带lua以及zend的包安装。
 * **默认软件版本与安全更新（2026-12 更新）**：
-  * **Nginx**：默认安装最新稳定版 **`nginx-1.30.9`**。
+  * **Nginx**：默认安装最新稳定版 **`nginx-1.30.9`**，配套 **OpenSSL `3.5.10` LTS**（原生支持 HTTP/3 QUIC 与 0-RTT），`ngx-fancyindex` 升级至 `0.6.0` 并修复官方 GitHub 下载源。
   * **PHP**：默认安装最新安全修复版 **`PHP 8.4.29`**，完整支持安装、升级与多版本共存（`./install.sh mphp` / `./upgrade.sh mphp`）到 **PHP 8.2.37 / 8.3.38 / 8.4.29 / 8.5.14 / 8.6.1**。
   * **安全漏洞修复说明**：上述 PHP 8.2–8.6 版本均已更新至 **2026 年 12 月 17 日**官方安全发布版，修复了 2026 年下半年披露的多项高危/严重安全漏洞（包括 `CVE-2026-151113`、`CVE-2026-150630`、`CVE-2026-150691`、`CVE-2026-151070`、`CVE-2026-128988` 等）。
     * 生产环境**强烈建议选择 PHP 8.3.38 / 8.4.29（默认）/ 8.5.14 / 8.6.1**。
     * PHP 8.2.37 虽已包含 2026-12-17 安全补丁，但 8.2 分支将于 2026-12-31 停止官方安全维护，建议尽快迁移至 8.3+。
     * PHP 5.2–8.1 均已停止官方维护（EOL），仅保留用于兼容旧项目，**请勿在公网生产环境使用**。
   * **PHP 8.4+ / 8.5+ 编译适配**：PHP 8.4 起官方移除了内置 `imap` 扩展（脚本已自动跳过）；PHP 8.5 / 8.6 起 OPcache 已内置到 PHP 核心（编译脚本与 `./addons.sh install opcache` 已同步适配，不再传递已移除的 `--enable-opcache` 参数和 `zend_extension="opcache.so"`）。
+  * **其他核心组件与扩展升级至最新稳定版**：
+    * **phpMyAdmin**：`5.2.3`
+    * **Apache / APR / Nghttp2**：`httpd-2.4.72` / `apr-1.7.6` / `apr-util-1.6.6` / `nghttp2-1.72.0`
+    * **Pure-FTPd**：`1.0.55`
+    * **Redis & PHPRedis**：`redis-8.12.2` / `phpredis 6.4.0`（PHP 7.4+；PHP 7.0–7.3 自动兼容 `5.3.7`）
+    * **Memcached & PHP 扩展**：`memcached-1.6.47` / `php-memcached 3.4.0`（PHP 8.x）
+    * **APCu**：`5.2.0`（PHP 7/8）
+    * **ImageMagick & Imagick**：`ImageMagick-7.1.2-38`（修复为 GitHub 官方 Release 源）/ `imagick 3.8.1`
+    * **Swoole**：`6.3.2`（PHP 8.2–8.5；PHP 8.0–8.1 自动使用 `5.1.8`）
+    * **基础依赖库**：`libiconv-1.19.1`、`freetype-2.15.0`
   * **MySQL / MariaDB**：保持原版默认选项不变。
 * 虽然并没有修改脚本的逻辑，但是使用魔改版请不要去 https://bbs.vpser.net/forum-25-1.html 反馈。
 
@@ -31,27 +41,93 @@ LNMP一键安装包是一个用Linux Shell编写的可以为CentOS/RHEL/Fedora/D
 * 问题反馈&技术支持论坛：<https://bbs.lnmp.com/forum-25-1.html>
 * 打赏捐赠：<https://lnmp.org/donation.html>
 
-## LNMP安装
+## VPS 安装步骤
 
-安装前确认已经安装git命令，如提示git: command not found ，使用`yum install git` 或 `apt-get install git` 命令安装。
-为防止掉线等情况，建议使用screen，可以先执行：screen -S lnmp 命令后，再执行LNMP安装命令：
-`git clone https://github.com/zhouLife/lnmp.git && cd lnmp && ./install.sh 
-{lnmp|lnmpa|lamp}`
-或者从release里下载lnmp-lua-zend.tar.gz
-`tar -xzf lnmp-lua-zend.tar.gz && cd lnmp && ./install.sh {lnmp|lnmpa|lamp}`
+> **环境要求**：建议使用 **root** 用户执行；推荐使用 Debian 11/12/13、Ubuntu 22.04/24.04、Rocky/AlmaLinux 8/9 等主流 Linux 发行版；建议内存 ≥ 1GB（编译 PHP 8.x + MySQL 8.0 建议 ≥ 2GB 或保持 `lnmp.conf` 中 `Enable_Swap='y'`）。
 
-如断线可使用`screen -r lnmp` 恢复。**详细安装教程参考：<https://lnmp.org/install.html>**
+### 第 1 步：更新系统并安装 `git` 与 `screen`
+
+* **Debian / Ubuntu**：
+```bash
+apt-get update && apt-get install -y git screen
+```
+* **CentOS / Rocky / AlmaLinux / RHEL / Fedora**：
+```bash
+yum install -y git screen
+```
+
+### 第 2 步：创建 `screen` 会话（防止编译中途 SSH 断开）
+
+```bash
+screen -S lnmp
+```
+> 若安装过程中 SSH 断线，重新登录后执行 `screen -r lnmp` 即可回到安装界面。
+
+### 第 3 步：克隆本仓库并进入目录
+
+```bash
+git clone https://github.com/zhouLife/lnmp.git && cd lnmp
+```
+* **可选配置**：如需自定义安装目录、开启扩展或中国大陆 VPS 使用 USTC MariaDB 镜像，可在安装前编辑 `lnmp.conf`（例如将 `country='US'` 改为 `country='CN'`）：
+```bash
+vim lnmp.conf
+```
+* **可选（带 Lua / Zend 离线包）**：如从 Release 下载了 `lnmp-lua-zend.tar.gz`：
+```bash
+tar -xzf lnmp-lua-zend.tar.gz && cd lnmp
+```
+
+### 第 4 步：执行一键安装
+
+#### 方式 A：交互式安装（推荐）
+```bash
+./install.sh lnmp
+```
+> 如需 LNMPA 或 LAMP 架构，将 `lnmp` 替换为 `lnmpa` 或 `lamp` 即可。
+
+按终端提示依次选择：
+1. **数据库版本**：保持默认或按需选择（例如 MySQL 5.7 / 8.0 / 8.4 或 MariaDB 10.6 / 10.11，输入 `0` 为不安装数据库）。
+2. **MySQL root 密码**：设置你的数据库 root 密码（留空会随机生成）。
+3. **InnoDB 引擎**：直接回车默认启用（`Y`）。
+4. **PHP 版本**：直接回车默认安装 **`15: PHP 8.4.29`**（安全无漏洞版），也可选择 `14`（PHP 8.3.38）、`16`（PHP 8.5.14）或 `17`（PHP 8.6.1）。
+5. **内存分配器**：直接回车默认 `1`（不安装），或按需选 `2`（Jemalloc）。
+6. 确认配置后按任意键开始自动编译安装（耗时约 15–40 分钟，视 VPS CPU 与网络而定）。
+
+#### 方式 B：无人值守一键安装（示例：Nginx 1.30.9 + 默认 MySQL + PHP 8.4.29）
+```bash
+LNMP_Auto="y" DBSelect="2" DB_Root_Password="请修改为你的强密码" InstallInnodb="y" PHPSelect="15" SelectMalloc="1" ./install.sh lnmp
+```
+
+### 第 5 步：验证安装与建站
+
+安装完成后终端会显示 `Install lnmp V2.1 completed! enjoy it.`，可执行以下命令核验版本与状态：
+```bash
+nginx -v        # 预期显示 nginx/1.30.9
+php -v          # 预期显示 PHP 8.4.29（或你选择的 8.3/8.5/8.6）
+lnmp status     # 查看 Nginx / PHP-FPM / MySQL 运行状态
+```
+
+常用建站与扩展命令：
+```bash
+lnmp vhost add                 # 添加网站虚拟主机（可一键签发免费 SSL）
+./addons.sh install redis      # 安装 Redis 8.12.2 + PHPRedis 6.4.0
+./addons.sh install opcache    # 配置 OPcache（PHP 8.5+ 已内置，自动生成优化配置）
+./install.sh mphp              # 按需再安装其他 PHP 版本共存（支持至 PHP 8.6）
+```
+
+> 若编译失败，可查看 `/root/lnmp-install.log` 排查报错。**原版详细教程参考：<https://lnmp.org/install.html>**
 
 ## 修改初始NGINX安装版本 以及修改PHP初始安装版本
 
 ### 默认内置版本一览（2026-12）
-* **Nginx（最新稳定版）**：`nginx-1.30.9`
+* **Nginx（最新稳定版）**：`nginx-1.30.9`（默认搭配 `openssl-3.5.10` LTS）
 * **PHP（推荐安全无漏洞版本）**：
   * 序号 `13`：`php-8.2.37`（含 2026-12-17 安全修复，2026-12-31 停止安全支持）
   * 序号 `14`：`php-8.3.38`（安全维护中）
   * 序号 `15`：`php-8.4.29`（**默认安装**，安全维护中）
   * 序号 `16`：`php-8.5.14`（安全维护中，内置 OPcache）
   * 序号 `17`：`php-8.6.1`（最新主分支，安全维护中，内置 OPcache）
+* **Web / 管理 / 扩展组件（最新稳定版）**：`phpMyAdmin 5.2.3`、`Apache 2.4.72`、`Pure-FTPd 1.0.55`、`Redis 8.12.2` / `PHPRedis 6.4.0`、`Memcached 1.6.47` / `PHP8-Memcached 3.4.0`、`APCu 5.2.0`、`ImageMagick 7.1.2-38` / `Imagick 3.8.1`、`Swoole 6.3.2`
 * **MySQL / MariaDB**：保持默认选项（交互安装默认序号 `2`，可按需选择 MySQL 5.7 / 8.0 / 8.4 或 MariaDB 10.4–10.11）。
 
 ### 手动修改默认版本号的方法
@@ -235,17 +311,16 @@ MariaDB 10.11 | 11 | PHP 8.0.30 [EOL] | 11 | | | |
 |MySQL_Data_Dir|MySQL数据库目录设置|默认/usr/local/mysql/var|
 |MariaDB_Data_Dir|MariaDB数据库目录设置|默认/usr/local/mariadb/var|
 |Default_Website_Dir|默认虚拟主机网站目录位置|默认/home/wwwroot/default|
-|Enable_Nginx_Openssl|Nginx是否使用新版openssl|默认 y，建议不修改，y是启用并开启到http2|
-|Enable_PHP_Fileinfo|是否安装开启php的fileinfo模块|默认n，根据自己情况而定，安装启用的话改成 y|
+|Enable_Nginx_Openssl|Nginx是否使用新版openssl|默认 y，建议不修改，Nginx 1.25+ 自动使用 OpenSSL 3.5 LTS 并开启 HTTP/2 与 HTTP/3|
 |Enable_Nginx_Lua|是否为Nginx安装lua支持|默认n，安装lua可以使用一些基于lua的waf网站防火墙|
-|Enable_Ngx_FancyIndex|是否按fancyIndex模块|默认n，fancyIndex是一个第三方目录索引模块|
+|Enable_Ngx_FancyIndex|是否按fancyIndex模块|默认n，fancyIndex是一个第三方目录索引模块（0.6.0）|
 |Enable_Swap|是否添加SWAP|默认y，当内存不足时可提高编译安装成功概率|
 |Enable_PHP_Exif|是否添加PHP exif模块|默认n，更改为y即安装|
 |Enable_PHP_Fileinfo|是否添加PHP fileinfo模块|默认n，更改为y即安装，需1GB以上内存|
 |Enable_PHP_Ldap|是否添加PHP ldap模块|默认n，更改为y即安装|
 |Enable_PHP_Bz2|是否添加PHP bz2模块|默认n，更改为y即安装|
 |Enable_PHP_Sodium|是否添加PHP sodium模块，PHP 7.2以下不支持lnmp.conf开启安装|默认n，更改为y即安装|
-|Enable_PHP_Imap|是否添加PHP imap模块|默认n，更改为y即安装|
+|Enable_PHP_Imap|是否添加PHP imap模块（PHP 8.4+ 官方已移除内置支持，脚本会自动跳过）|默认n，更改为y即安装|
 
 ## 技术支持
 

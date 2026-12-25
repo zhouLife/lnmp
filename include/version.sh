@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
 Autoconf_Ver='autoconf-2.13'
-Libiconv_Ver='libiconv-1.17'
+Libiconv_Ver='libiconv-1.19.1'
 LibMcrypt_Ver='libmcrypt-2.5.8'
 Mcypt_Ver='mcrypt-2.6.8'
 Mhash_Ver='mhash-0.9.9.9'
 Freetype_Ver='freetype-2.7'
-Freetype_New_Ver='freetype-2.13.0'
+Freetype_New_Ver='freetype-2.15.0'
 Curl_Ver='curl-7.62.0'
 Pcre_Ver='pcre-8.45'
 Jemalloc_Ver='jemalloc-5.3.0'
@@ -17,7 +17,8 @@ Boost_Ver='boost_1_59_0'
 Boost_New_Ver='boost_1_67_0'
 Openssl_Ver='openssl-1.0.2u'
 Openssl_New_Ver='openssl-1.1.1w'
-Nghttp2_Ver='nghttp2-1.52.0'
+Openssl_3_Ver='openssl-3.5.10'
+Nghttp2_Ver='nghttp2-1.72.0'
 Libzip_Ver='libzip-1.3.2'
 Luajit_Ver='luajit2-2.1-20230119'
 LuaNginxModule='lua-nginx-module-0.10.26'
@@ -36,7 +37,7 @@ NgxDevelKit='ngx_devel_kit-0.3.3'
 #        二进制工具 version_compare 在内存中恶意将版本号篡改覆盖为 Mainline 版)。
 # ========================================================================
 Nginx_Ver='nginx-1.30.9'
-NgxFancyIndex_Ver='ngx-fancyindex-0.5.2'
+NgxFancyIndex_Ver='ngx-fancyindex-0.6.0'
 if [ "${DBSelect}" = "1" ]; then
     Mysql_Ver='mysql-5.1.73'
 elif [ "${DBSelect}" = "2" ]; then
@@ -101,34 +102,34 @@ if [[ "${PHPSelect}" =~ ^[123]$ ]]; then
 elif [[ "${PHPSelect}" =~ ^[456]$ ]]; then
     PhpMyAdmin_Ver='phpMyAdmin-4.9.11-all-languages'
 else
-    PhpMyAdmin_Ver='phpMyAdmin-5.2.1-all-languages'
+    PhpMyAdmin_Ver='phpMyAdmin-5.2.3-all-languages'
 fi
-APR_Ver='apr-1.7.4'
-APR_Util_Ver='apr-util-1.6.3'
+APR_Ver='apr-1.7.6'
+APR_Util_Ver='apr-util-1.6.6'
 if [ "${ApacheSelect}" = "1" ]; then
     Apache_Ver='httpd-2.2.34'
 elif [ "${ApacheSelect}" = "2" ]; then
-    Apache_Ver='httpd-2.4.62'
+    Apache_Ver='httpd-2.4.72'
 fi
 
-Pureftpd_Ver='pure-ftpd-1.0.51'
+Pureftpd_Ver='pure-ftpd-1.0.55'
 
 XCache_Ver='xcache-3.2.0'
-ImageMagick_Ver='ImageMagick-7.1.1-8'
-Imagick_Ver='imagick-3.7.0'
+ImageMagick_Ver='ImageMagick-7.1.2-38'
+Imagick_Ver='imagick-3.8.1'
 ZendOpcache_Ver='zendopcache-7.0.5'
-Redis_Stable_Ver='redis-7.0.11'
-PHPRedis_Ver='redis-5.3.7'
-Memcached_Ver='memcached-1.6.15'
+Redis_Stable_Ver='redis-8.12.2'
+PHPRedis_Ver='redis-6.4.0'
+Memcached_Ver='memcached-1.6.47'
 Libmemcached_Ver='libmemcached-1.0.18'
 PHPMemcached_Ver='memcached-2.2.0'
 PHP7Memcached_Ver='memcached-3.1.5'
-PHP8Memcached_Ver='memcached-3.2.0'
+PHP8Memcached_Ver='memcached-3.4.0'
 PHPMemcache_Ver='memcache-3.0.8'
 PHP7Memcache_Ver='memcache-4.0.5.2'
 PHP8Memcache_Ver='memcache-8.2'
 PHPOldApcu_Ver='apcu-4.0.11'
-PHPNewApcu_Ver='apcu-5.1.22'
+PHPNewApcu_Ver='apcu-5.2.0'
 PHPApcu_Bc_Ver='apcu_bc-1.0.5'
 PHPSodium_Ver='libsodium-2.0.23'
-PHPSwoole_Ver='swoole-5.1.1'
+PHPSwoole_Ver='swoole-6.3.2'

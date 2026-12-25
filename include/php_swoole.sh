@@ -15,7 +15,7 @@ Install_PHP_Swoole()
         exit 1
     fi
 
-    if echo "${Cur_PHP_Version}" | grep -Eqi '^8.[0-3].'; then
+    if echo "${Cur_PHP_Version}" | grep -Eqi '^8\.[2-5]\.'; then
         Download_Files https://pecl.php.net/get/${PHPSwoole_Ver}.tgz ${PHPSwoole_Ver}.tgz
         Tar_Cd ${PHPSwoole_Ver}.tgz ${PHPSwoole_Ver}
         ${PHP_Path}/bin/phpize
@@ -23,6 +23,17 @@ Install_PHP_Swoole()
         make && make install
         cd -
         rm -rf ${PHPSwoole_Ver}
+    elif echo "${Cur_PHP_Version}" | grep -Eqi '^8\.6\.'; then
+        Echo_Red "Swoole ${PHPSwoole_Ver} on PECL currently supports PHP 8.2-8.5; PHP 8.6 is not yet supported."
+        exit 1
+    elif echo "${Cur_PHP_Version}" | grep -Eqi '^8\.[01]\.'; then
+        Download_Files https://pecl.php.net/get/swoole-5.1.8.tgz swoole-5.1.8.tgz
+        Tar_Cd swoole-5.1.8.tgz swoole-5.1.8
+        ${PHP_Path}/bin/phpize
+        ./configure --with-php-config=${PHP_Path}/bin/php-config --enable-openssl --enable-http2 --enable-swoole-json
+        make && make install
+        cd -
+        rm -rf swoole-5.1.8
     elif echo "${Cur_PHP_Version}" | grep -Eqi '^7.[2-4].'; then
         Download_Files https://pecl.php.net/get//swoole-4.8.13.tgz swoole-4.8.13.tgz
         Tar_Cd swoole-4.8.13.tgz swoole-4.8.13

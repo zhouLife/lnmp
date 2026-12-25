@@ -7,16 +7,22 @@ Install_Nginx_Openssl()
             Nginx_Version=$(echo ${Nginx_Ver} | sed "s/nginx-//")
         fi
         Nginx_Ver_Com=$(${cur_dir}/include/version_compare 1.13.0 ${Nginx_Version})
-        if [[ "${Nginx_Ver_Com}" == "0" ||  "${Nginx_Ver_Com}" == "1" ]]; then
+        Nginx_Ver_Com_3=$(${cur_dir}/include/version_compare 1.25.0 ${Nginx_Version})
+        if [[ "${Nginx_Ver_Com}" == "0" || "${Nginx_Ver_Com}" == "1" ]]; then
             Download_Files https://www.openssl.org/source/${Openssl_Ver}.tar.gz ${Openssl_Ver}.tar.gz
             [[ -d "${Openssl_Ver}" ]] && rm -rf ${Openssl_Ver}
             tar zxf ${Openssl_Ver}.tar.gz
             Nginx_With_Openssl="--with-openssl=${cur_dir}/src/${Openssl_Ver}"
-        else
+        elif [[ "${Nginx_Ver_Com_3}" == "1" ]]; then
             Download_Files https://www.openssl.org/source/${Openssl_New_Ver}.tar.gz ${Openssl_New_Ver}.tar.gz
             [[ -d "${Openssl_New_Ver}" ]] && rm -rf ${Openssl_New_Ver}
             tar zxf ${Openssl_New_Ver}.tar.gz
             Nginx_With_Openssl="--with-openssl=${cur_dir}/src/${Openssl_New_Ver} --with-openssl-opt='enable-weak-ssl-ciphers'"
+        else
+            Download_Files https://www.openssl.org/source/${Openssl_3_Ver}.tar.gz ${Openssl_3_Ver}.tar.gz
+            [[ -d "${Openssl_3_Ver}" ]] && rm -rf ${Openssl_3_Ver}
+            tar zxf ${Openssl_3_Ver}.tar.gz
+            Nginx_With_Openssl="--with-openssl=${cur_dir}/src/${Openssl_3_Ver}"
         fi
     fi
 }
@@ -86,7 +92,8 @@ Install_Ngx_FancyIndex()
     if [ "${Enable_Ngx_FancyIndex}" = 'y' ]; then
         echo "Installing Ngx FancyIndex for Nginx..."
         cd ${cur_dir}/src
-        Download_Files ${Download_Mirror}/web/nginx/${NgxFancyIndex_Ver}.tar.xz ${NgxFancyIndex_Ver}.tar.xz
+        NgxFancyIndex_Num=${NgxFancyIndex_Ver#ngx-fancyindex-}
+        Download_Files https://github.com/aperezdc/ngx-fancyindex/releases/download/v${NgxFancyIndex_Num}/${NgxFancyIndex_Ver}.tar.xz ${NgxFancyIndex_Ver}.tar.xz
 
         Tar_Cd ${NgxFancyIndex_Ver}.tar.xz
         Ngx_FancyIndex="--add-module=${cur_dir}/src/${NgxFancyIndex_Ver}"

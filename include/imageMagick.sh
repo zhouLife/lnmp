@@ -42,7 +42,8 @@ Install_ImageMagic()
             Download_Files https://imagemagick.org/archive/releases/ImageMagick-6.9.9-51.tar.xz ImageMagick-6.9.9-51.tar.xz
             Tar_Cd ImageMagick-6.9.9-27.tar.gz ImageMagick-6.9.9-27
         else
-            Download_Files https://imagemagick.org/archive/releases/${ImageMagick_Ver}.tar.xz ${ImageMagick_Ver}.tar.xz
+            ImageMagick_Num=${ImageMagick_Ver#ImageMagick-}
+            Download_Files https://github.com/ImageMagick/ImageMagick/releases/download/${ImageMagick_Num}/${ImageMagick_Ver}.tar.xz ${ImageMagick_Ver}.tar.xz
             Tar_Cd ${ImageMagick_Ver}.tar.xz ${ImageMagick_Ver}
         fi
 
