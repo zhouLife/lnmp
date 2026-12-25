@@ -469,9 +469,12 @@ Check_Download()
     Echo_Blue "[+] Downloading files..."
     cd ${cur_dir}/src
     Download_Files https://ftp.gnu.org/gnu/libiconv/${Libiconv_Ver}.tar.gz ${Libiconv_Ver}.tar.gz
-    Download_Files https://sourceforge.net/projects/mcrypt/files/Libmcrypt/2.5.8/${LibMcrypt_Ver}.tar.gz ${LibMcrypt_Ver}.tar.gz
-    Download_Files https://sourceforge.net/projects/mcrypt/files/MCrypt/2.6.8/${Mcypt_Ver}.tar.gz ${Mcypt_Ver}.tar.gz
-    Download_Files https://sourceforge.net/projects/mhash/files/mhash/0.9.9.9/${Mhash_Ver}.tar.bz2 ${Mhash_Ver}.tar.bz2
+    if [ $? -ne 0 ] || [ ! -s "${Libiconv_Ver}.tar.gz" ]; then
+        Download_Files https://ftpmirror.gnu.org/libiconv/${Libiconv_Ver}.tar.gz ${Libiconv_Ver}.tar.gz
+    fi
+    Download_Files https://downloads.sourceforge.net/project/mcrypt/Libmcrypt/2.5.8/${LibMcrypt_Ver}.tar.gz ${LibMcrypt_Ver}.tar.gz
+    Download_Files https://downloads.sourceforge.net/project/mcrypt/MCrypt/2.6.8/${Mcypt_Ver}.tar.gz ${Mcypt_Ver}.tar.gz
+    Download_Files https://downloads.sourceforge.net/project/mhash/mhash/0.9.9.9/${Mhash_Ver}.tar.bz2 ${Mhash_Ver}.tar.bz2
     if [ "${Stack}" != "lamp" ]; then
         Download_Files https://nginx.org/download/${Nginx_Ver}.tar.gz ${Nginx_Ver}.tar.gz
     fi
@@ -568,6 +571,9 @@ Install_Autoconf()
     Echo_Blue "[+] Installing ${Autoconf_Ver}"
     cd ${cur_dir}/src
     Download_Files https://ftp.gnu.org/gnu/autoconf/${Autoconf_Ver}.tar.gz ${Autoconf_Ver}.tar.gz
+    if [ $? -ne 0 ] || [ ! -s "${Autoconf_Ver}.tar.gz" ]; then
+        Download_Files https://ftpmirror.gnu.org/autoconf/${Autoconf_Ver}.tar.gz ${Autoconf_Ver}.tar.gz
+    fi
     Tar_Cd ${Autoconf_Ver}.tar.gz ${Autoconf_Ver}
     ./configure --prefix=/usr/local/autoconf-2.13
     Make_Install
@@ -691,7 +697,7 @@ Install_Pcre()
     if ! command -v pcre-config >/dev/null 2>&1 || pcre-config --version | grep -vEqi '^8.'; then
         Echo_Blue "[+] Installing ${Pcre_Ver}"
         cd ${cur_dir}/src
-        Download_Files https://sourceforge.net/projects/pcre/files/pcre/8.45/${Pcre_Ver}.tar.bz2 ${Pcre_Ver}.tar.bz2
+        Download_Files https://downloads.sourceforge.net/project/pcre/pcre/8.45/${Pcre_Ver}.tar.bz2 ${Pcre_Ver}.tar.bz2
         Tar_Cd ${Pcre_Ver}.tar.bz2
         Nginx_With_Pcre="--with-pcre=${cur_dir}/src/${Pcre_Ver} --with-pcre-jit"
     fi

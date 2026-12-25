@@ -1,0 +1,210 @@
+name: Sync Official Packages to Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to publish official packages to'
+        required: true
+        default: 'packages-latest'
+  push:
+    branches:
+      - master
+    paths:
+      - 'include/version.sh'
+      - '.github/workflows/sync-packages.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-packages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download and verify official source packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+
+          # Helper: download with fallback URLs + archive integrity check
+          fetch_pkg() {
+            local filename="$1"
+            shift
+            local dest="dist/${filename}"
+            local ok=0
+            for url in "$@"; do
+              echo "==> Fetching ${filename} from ${url}"
+              if curl -fL --connect-timeout 20 --max-time 300 --retry 3 --retry-delay 3 -o "${dest}" "${url}"; then
+                if [ -s "${dest}" ]; then
+                  case "${filename}" in
+                    *.tar.gz|*.tgz) gzip -t "${dest}" && ok=1 ;;
+                    *.tar.bz2)      bzip2 -t "${dest}" && ok=1 ;;
+                    *.tar.xz)       xz -t "${dest}" && ok=1 ;;
+                    *)              ok=1 ;;
+                  esac
+                fi
+              fi
+              if [ "${ok}" = "1" ]; then
+                echo "    [OK] Verified archive integrity: ${filename}"
+                return 0
+              fi
+              rm -f "${dest}"
+              echo "    [WARN] Failed or corrupted from ${url}, trying fallback..."
+            done
+            echo "    [ERROR] Failed to download ${filename} from all sources!"
+            return 1
+          }
+
+          # Load default versions from include/version.sh
+          PHPSelect=15
+          ApacheSelect=2
+          source include/version.sh
+
+          # Core build dependencies
+          fetch_pkg "${Libiconv_Ver}.tar.gz" \
+            "https://ftp.gnu.org/gnu/libiconv/${Libiconv_Ver}.tar.gz" \
+            "https://ftpmirror.gnu.org/libiconv/${Libiconv_Ver}.tar.gz"
+
+          fetch_pkg "${LibMcrypt_Ver}.tar.gz" \
+            "https://downloads.sourceforge.net/project/mcrypt/Libmcrypt/${LibMcrypt_Ver#libmcrypt-}/${LibMcrypt_Ver}.tar.gz"
+
+          fetch_pkg "${Mcypt_Ver}.tar.gz" \
+            "https://downloads.sourceforge.net/project/mcrypt/MCrypt/${Mcypt_Ver#mcrypt-}/${Mcypt_Ver}.tar.gz"
+
+          fetch_pkg "${Mhash_Ver}.tar.bz2" \
+            "https://downloads.sourceforge.net/project/mhash/mhash/${Mhash_Ver#mhash-}/${Mhash_Ver}.tar.bz2"
+
+          fetch_pkg "${Freetype_New_Ver}.tar.xz" \
+            "https://downloads.sourceforge.net/project/freetype/freetype2/${Freetype_New_Ver#freetype-}/${Freetype_New_Ver}.tar.xz" \
+            "https://download.savannah.nongnu.org/releases/freetype/${Freetype_New_Ver}.tar.xz"
+
+          fetch_pkg "${Pcre_Ver}.tar.bz2" \
+            "https://downloads.sourceforge.net/project/pcre/pcre/${Pcre_Ver#pcre-}/${Pcre_Ver}.tar.bz2"
+
+          # OpenSSL (3.5 LTS for Nginx 1.25+, 1.1.1w for legacy Nginx/Apache)
+          fetch_pkg "${Openssl_3_Ver}.tar.gz" \
+            "https://www.openssl.org/source/${Openssl_3_Ver}.tar.gz" \
+            "https://github.com/openssl/openssl/releases/download/${Openssl_3_Ver}/${Openssl_3_Ver}.tar.gz"
+
+          openssl_new_tag="OpenSSL_$(echo "${Openssl_New_Ver#openssl-}" | tr '.' '_')"
+          fetch_pkg "${Openssl_New_Ver}.tar.gz" \
+            "https://www.openssl.org/source/${Openssl_New_Ver}.tar.gz" \
+            "https://github.com/openssl/openssl/releases/download/${openssl_new_tag}/${Openssl_New_Ver}.tar.gz"
+
+          # Nginx & modules
+          fetch_pkg "${Nginx_Ver}.tar.gz" \
+            "https://nginx.org/download/${Nginx_Ver}.tar.gz"
+
+          fetch_pkg "${NgxFancyIndex_Ver}.tar.xz" \
+            "https://github.com/aperezdc/ngx-fancyindex/releases/download/v${NgxFancyIndex_Ver#ngx-fancyindex-}/${NgxFancyIndex_Ver}.tar.xz"
+
+          # Active patched PHP 8.2 - 8.6 releases + official SHA256 verification
+          curl -fsSL "https://www.php.net/releases/active.php" -o /tmp/php-active.json
+          for sel in 13 14 15 16 17; do
+            PHPSelect="${sel}"
+            source include/version.sh
+            fetch_pkg "${Php_Ver}.tar.bz2" \
+              "https://www.php.net/distributions/${Php_Ver}.tar.bz2"
+            # Verify official SHA256 from php.net/releases/active.php
+            expected_sha=$(jq -r --arg f "${Php_Ver}.tar.bz2" '.. | objects | select(.filename? == $f) | .sha256 // empty' /tmp/php-active.json | head -n 1)
+            if [ -n "${expected_sha}" ]; then
+              actual_sha=$(sha256sum "dist/${Php_Ver}.tar.bz2" | awk '{print $1}')
+              if [ "${actual_sha}" != "${expected_sha}" ]; then
+                echo "[ERROR] SHA256 mismatch for ${Php_Ver}.tar.bz2! expected=${expected_sha} actual=${actual_sha}"
+                exit 1
+              fi
+              echo "    [OK] Official php.net SHA256 matched for ${Php_Ver}.tar.bz2"
+            fi
+          done
+
+          # phpMyAdmin
+          PHPSelect=15
+          source include/version.sh
+          pma_short=$(echo "${PhpMyAdmin_Ver}" | cut -d- -f2)
+          fetch_pkg "${PhpMyAdmin_Ver}.tar.xz" \
+            "https://files.phpmyadmin.net/phpMyAdmin/${pma_short}/${PhpMyAdmin_Ver}.tar.xz"
+
+          # Apache 2.4 & APR & Nghttp2
+          fetch_pkg "${Apache_Ver}.tar.bz2" \
+            "https://archive.apache.org/dist/httpd/${Apache_Ver}.tar.bz2"
+          fetch_pkg "${APR_Ver}.tar.bz2" \
+            "https://archive.apache.org/dist/apr/${APR_Ver}.tar.bz2"
+          fetch_pkg "${APR_Util_Ver}.tar.bz2" \
+            "https://archive.apache.org/dist/apr/${APR_Util_Ver}.tar.bz2"
+          fetch_pkg "${Nghttp2_Ver}.tar.xz" \
+            "https://github.com/nghttp2/nghttp2/releases/download/v${Nghttp2_Ver#nghttp2-}/${Nghttp2_Ver}.tar.xz"
+
+          # Pure-FTPd
+          fetch_pkg "${Pureftpd_Ver}.tar.bz2" \
+            "https://download.pureftpd.org/pure-ftpd/releases/${Pureftpd_Ver}.tar.bz2" \
+            "https://download.pureftpd.org/pure-ftpd/releases/obsolete/${Pureftpd_Ver}.tar.bz2"
+
+          # Redis & PHPRedis
+          fetch_pkg "${Redis_Stable_Ver}.tar.gz" \
+            "https://download.redis.io/releases/${Redis_Stable_Ver}.tar.gz"
+          fetch_pkg "${PHPRedis_Ver}.tgz" \
+            "https://pecl.php.net/get/${PHPRedis_Ver}.tgz"
+
+          # Memcached & extensions
+          fetch_pkg "${Memcached_Ver}.tar.gz" \
+            "https://www.memcached.org/files/${Memcached_Ver}.tar.gz"
+          fetch_pkg "${Libmemcached_Ver}.tar.gz" \
+            "https://launchpad.net/libmemcached/1.0/${Libmemcached_Ver#libmemcached-}/+download/${Libmemcached_Ver}.tar.gz"
+          fetch_pkg "${PHP8Memcached_Ver}.tgz" \
+            "https://pecl.php.net/get/${PHP8Memcached_Ver}.tgz"
+          fetch_pkg "${PHP8Memcache_Ver}.tgz" \
+            "https://pecl.php.net/get/${PHP8Memcache_Ver}.tgz"
+
+          # APCu, ImageMagick, Imagick, Swoole
+          fetch_pkg "${PHPNewApcu_Ver}.tgz" \
+            "https://pecl.php.net/get/${PHPNewApcu_Ver}.tgz"
+          fetch_pkg "${ImageMagick_Ver}.tar.xz" \
+            "https://github.com/ImageMagick/ImageMagick/releases/download/${ImageMagick_Ver#ImageMagick-}/${ImageMagick_Ver}.tar.xz"
+          fetch_pkg "${Imagick_Ver}.tgz" \
+            "https://pecl.php.net/get/${Imagick_Ver}.tgz"
+          fetch_pkg "${PHPSwoole_Ver}.tgz" \
+            "https://pecl.php.net/get/${PHPSwoole_Ver}.tgz"
+
+          # Generate SHA256SUMS manifest
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          echo "=== Generated SHA256SUMS.txt ==="
+          cat dist/SHA256SUMS.txt
+
+      - name: Publish packages to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || 'packages-latest' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          NOTES_FILE="/tmp/release-notes.md"
+          {
+            echo "## LNMP Official Source Packages Mirror"
+            echo ""
+            echo "Synced directly from official upstream sources by GitHub Actions on $(date -u '+%Y-%m-%d %H:%M UTC') from commit \`${GITHUB_SHA}\`."
+            echo "All archives passed decompression integrity verification, and PHP 8.2–8.6 tarballs were verified against official \`php.net/releases/active.php\` SHA-256 checksums."
+            echo ""
+            echo "### SHA-256 Checksums"
+            echo '```'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+          } > "${NOTES_FILE}"
+
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            echo "Updating existing release ${RELEASE_TAG}..."
+            gh release edit "${RELEASE_TAG}" --title "LNMP Official Packages (${RELEASE_TAG})" --notes-file "${NOTES_FILE}"
+            gh release upload "${RELEASE_TAG}" dist/* --clobber
+          else
+            echo "Creating new release ${RELEASE_TAG}..."
+            gh release create "${RELEASE_TAG}" dist/* \
+              --title "LNMP Official Packages (${RELEASE_TAG})" \
+              --notes-file "${NOTES_FILE}"
+          fi

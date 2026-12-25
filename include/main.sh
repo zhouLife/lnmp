@@ -751,6 +751,17 @@ Download_Files()
         echo "${FileName} [found]"
     else
         echo "Notice: ${FileName} not found!!!download now..."
+        if [ -n "${GitHub_Mirror}" ] && [ -n "${FileName}" ] && ! echo "${FileName}" | grep -Eqi '^(mysql|mariadb)-'; then
+            echo "[+] Trying GitHub Releases mirror: ${GitHub_Mirror}/${FileName}"
+            wget -c --connect-timeout=10 --timeout=30 --tries=2 --progress=dot -e dotbytes=20M --prefer-family=IPv4 --no-check-certificate -O "${FileName}" "${GitHub_Mirror}/${FileName}"
+            if [ $? -eq 0 ] && [ -s "${FileName}" ]; then
+                Echo_Green "[+] Downloaded ${FileName} from GitHub Releases mirror."
+                return 0
+            else
+                rm -f "${FileName}"
+                echo "Notice: GitHub Releases mirror unavailable for ${FileName}, falling back to official source..."
+            fi
+        fi
         if [ -n "${FileName}" ]; then
             wget -c --connect-timeout=15 --timeout=30 --tries=3 --progress=dot -e dotbytes=20M --prefer-family=IPv4 --no-check-certificate -O "${FileName}" "${URL}"
             local dl_ret=$?
@@ -830,6 +841,9 @@ Print_APP_Ver()
     echo "Enable InnoDB: ${InstallInnodb}"
     echo "Print lnmp.conf infomation..."
     echo "Download Mirror: ${Download_Mirror}"
+    if [ -n "${GitHub_Mirror}" ]; then
+        echo "GitHub Releases Mirror: ${GitHub_Mirror}"
+    fi
     echo "Nginx Additional Modules: ${Nginx_Modules_Options}"
     echo "PHP Additional Modules: ${PHP_Modules_Options}"
     if [ "${Enable_PHP_Fileinfo}" = "y" ]; then

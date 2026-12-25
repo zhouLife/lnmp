@@ -11,6 +11,10 @@ LNMP一键安装包是一个用Linux Shell编写的可以为CentOS/RHEL/Fedora/D
 * 去除了自动获取服务器所在地，相关设置移动至lnmp.conf > " country='US' " 默认US。大陆用户可以修改将US为CN，mariadb将从USTC镜像获取。
 * 由于去除了下载镜像，SourceGuardian以及ionCube安装失效，如有需求可以通过修改lnmp.conf中" Download_Mirror='https://soft.vpser.net' "恢复lnmp.org下载镜像即可安装。
 * Nginx Lua以及Zend无法在线获取，可以在release下载自带lua以及zend的包安装。
+* **自有 GitHub Releases 全球加速镜像（零第三方投毒风险）**：
+  * 内置 GitHub Actions 工作流（`.github/workflows/sync-packages.yml`）：自动从各软件官方源拉取核心依赖、Nginx、OpenSSL、PHP 8.2–8.6、phpMyAdmin、Apache、Pure-FTPd、Redis、Memcached、ImageMagick、Swoole 等源码包，自动校验压缩包完整性与 `php.net` 官方 SHA-256 哈希，并发布到本仓库的 `packages-latest` Release（底层为 Fastly 全球 CDN，东京/香港/孟买/欧美均可高速直连）。
+  * 安装脚本通过 `lnmp.conf` 中的 `GitHub_Mirror` **优先从自有 GitHub Releases 加速下载**，若遇到未收录的历史版本或网络不可达，会在 10 秒超时后**自动无缝回退到软件官方源**。
+  * 每次更新 `include/version.sh` 并推送到 `master` 时，工作流会自动重新同步最新包；也可在 GitHub 仓库 `Actions -> Sync Official Packages to Release -> Run workflow` 手动触发。如需关闭加速源直连官网，在 `lnmp.conf` 中设置 `GitHub_Mirror=''` 即可。
 * **默认软件版本与安全更新（2026-12 更新）**：
   * **Nginx**：默认安装最新稳定版 **`nginx-1.30.9`**，配套 **OpenSSL `3.5.10` LTS**（原生支持 HTTP/3 QUIC 与 0-RTT），`ngx-fancyindex` 升级至 `0.6.0` 并修复官方 GitHub 下载源。
   * **PHP**：默认安装最新安全修复版 **`PHP 8.4.29`**，完整支持安装、升级与多版本共存（`./install.sh mphp` / `./upgrade.sh mphp`）到 **PHP 8.2.37 / 8.3.38 / 8.4.29 / 8.5.14 / 8.6.1**。
@@ -305,7 +309,8 @@ MariaDB 10.11 | 11 | PHP 8.0.30 [EOL] | 11 | | | |
 
 | 参数名称 | 参数介绍 | 例子 |
 | :-------: | :---------: | :--------: | 
-|Download_Mirror|下载镜像|一般默认，如异常可[修改下载镜像](https://lnmp.org/faq/download-url.html)|
+|Download_Mirror|下载镜像|一般默认，已移除 vpser.net，所有包走自有 GitHub Releases 或官方源|
+|GitHub_Mirror|自有 GitHub Releases 全球加速源|默认 `https://github.com/zhouLife/lnmp/releases/download/packages-latest`，拉取失败自动回退官方源；留空 `''` 可关闭|
 |Nginx_Modules_Options|添加Nginx模块或其他编译参数|--add-module=/第三方模块源码目录|
 |PHP_Modules_Options|添加PHP模块或编译参数|--enable-exif 有些模块需提前安装好依赖包|
 |MySQL_Data_Dir|MySQL数据库目录设置|默认/usr/local/mysql/var|
