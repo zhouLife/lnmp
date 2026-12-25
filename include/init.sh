@@ -635,12 +635,20 @@ Install_Mhash()
 Install_Freetype()
 {
     if echo "${Ubuntu_Version}" | grep -Eqi "^1[89]\.|2[0-9]\." || echo "${Mint_Version}" | grep -Eqi "^19|2[0-9]" || echo "${Deepin_Version}" | grep -Eqi "^15\.[7-9]|15.1[0-9]|1[6-9]|2[0-9]" || echo "${Debian_Version}" | grep -Eqi "^9|1[0-9]" || echo "${Raspbian_Version}" | grep -Eqi "^9|1[0-9]" || echo "${Kali_Version}" | grep -Eqi "^202[0-9]" || echo "${UOS_Version}" | grep -Eqi "^2[0-9]" || echo "${CentOS_Version}" | grep -Eqi "^8|9" || echo "${RHEL_Version}" | grep -Eqi "^8|9" || echo "${Oracle_Version}" | grep -Eqi "^8|9" || echo "${Fedora_Version}" | grep -Eqi "^3[0-9]|29" || echo "${Rocky_Version}" | grep -Eqi "^8|9" || echo "${Alma_Version}" | grep -Eqi "^8|9" || echo "${openEuler_Version}" | grep -Eqi "^2[0-9]" || echo "${Anolis_Version}" | grep -Eqi "^8|9" || echo "${Kylin_Version}" | grep -Eqi "^V1[0-9]" || echo "${Amazon_Version}" | grep -Eqi "^202[3-9]" || echo "${OpenCloudOS_Version}" | grep -Eqi "^8|9|23" || echo "${HCE_Version}" | grep -Eqi "^2\.[0-9]"; then
-        Download_Files https://download.savannah.gnu.org/releases/freetype/${Freetype_New_Ver}.tar.xz ${Freetype_New_Ver}.tar.xz
+        Freetype_New_Num=${Freetype_New_Ver#freetype-}
+        Download_Files https://downloads.sourceforge.net/project/freetype/freetype2/${Freetype_New_Num}/${Freetype_New_Ver}.tar.xz ${Freetype_New_Ver}.tar.xz
+        if [ $? -ne 0 ] || [ ! -s "${Freetype_New_Ver}.tar.xz" ]; then
+            Download_Files https://download.savannah.nongnu.org/releases/freetype/${Freetype_New_Ver}.tar.xz ${Freetype_New_Ver}.tar.xz
+        fi
         Echo_Blue "[+] Installing ${Freetype_New_Ver}"
         Tar_Cd ${Freetype_New_Ver}.tar.xz ${Freetype_New_Ver}
         ./configure --prefix=/usr/local/freetype --enable-freetype-config
     else
-        Download_Files https://download.savannah.gnu.org/releases/freetype/${Freetype_Ver}.tar.bz2 ${Freetype_Ver}.tar.bz2
+        Freetype_Num=${Freetype_Ver#freetype-}
+        Download_Files https://downloads.sourceforge.net/project/freetype/freetype2/${Freetype_Num}/${Freetype_Ver}.tar.bz2 ${Freetype_Ver}.tar.bz2
+        if [ $? -ne 0 ] || [ ! -s "${Freetype_Ver}.tar.bz2" ]; then
+            Download_Files https://download.savannah.nongnu.org/releases/freetype/${Freetype_Ver}.tar.bz2 ${Freetype_Ver}.tar.bz2
+        fi
         Echo_Blue "[+] Installing ${Freetype_Ver}"
         Tar_Cd ${Freetype_Ver}.tar.bz2 ${Freetype_Ver}
         ./configure --prefix=/usr/local/freetype

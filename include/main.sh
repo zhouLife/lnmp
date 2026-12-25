@@ -751,7 +751,16 @@ Download_Files()
         echo "${FileName} [found]"
     else
         echo "Notice: ${FileName} not found!!!download now..."
-        wget -c --progress=dot -e dotbytes=20M --prefer-family=IPv4 --no-check-certificate ${URL}
+        if [ -n "${FileName}" ]; then
+            wget -c --connect-timeout=15 --timeout=30 --tries=3 --progress=dot -e dotbytes=20M --prefer-family=IPv4 --no-check-certificate -O "${FileName}" "${URL}"
+            local dl_ret=$?
+            if [ ${dl_ret} -ne 0 ]; then
+                rm -f "${FileName}"
+                return ${dl_ret}
+            fi
+        else
+            wget -c --connect-timeout=15 --timeout=30 --tries=3 --progress=dot -e dotbytes=20M --prefer-family=IPv4 --no-check-certificate "${URL}"
+        fi
     fi
 }
 
