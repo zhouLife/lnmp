@@ -134,7 +134,7 @@ lnmp vhost add                 # 添加网站虚拟主机（可一键签发免�
 * **Web / 管理 / 扩展组件（最新稳定版）**：`phpMyAdmin 5.2.3`、`Apache 2.4.72`、`Pure-FTPd 1.0.55`、`Redis 8.12.2` / `PHPRedis 6.4.0`、`Memcached 1.6.47` / `PHP8-Memcached 3.4.0`、`APCu 5.2.0`、`ImageMagick 7.1.2-38` / `Imagick 3.8.1`、`Swoole 6.3.2`
 * **MySQL / MariaDB**：保持默认选项（交互安装默认序号 `2`，可按需选择 MySQL 5.7 / 8.0 / 8.4 或 MariaDB 10.4–10.11）。
 
-### 手动修改默认版本号的方法
+### 手动修改默认版本号与自动同步 Release 的方法
 1. **修改初始 Nginx 安装版本**：需要同时修改以下 2 处保持一致：
    * `include/version.sh` 中的 `Nginx_Ver='nginx-1.30.9'`
    * `include/nginx.sh` 中的 `Nginx_Ver="nginx-1.30.9"` 和 `Nginx_Version="1.30.9"`
@@ -143,6 +143,10 @@ lnmp vhost add                 # 添加网站虚拟主机（可一键签发免�
    * 在 `include/version.sh`（第 85–99 行附近，序号 `12`–`17`）修改对应的 `Php_Ver='php-8.x.x'`
    * 同时同步更新 `include/main.sh` 顶部 `PHP_Info` 数组中的显示版本号
    * PHP 官方版本号与安全维护周期查看：<https://www.php.net/downloads.php> 与 <https://www.php.net/supported-versions.php>
+3. **自动同步至自有 GitHub Releases 镜像**：
+   * 只需将修改后的 `include/version.sh` 提交并 `git push` 到 `master` 分支，GitHub Actions（`.github/workflows/sync-packages.yml`）就会**自动触发**：从各软件官方源重新拉取新版本源码包、校验完整性与官方 SHA-256，并自动覆盖更新 `packages-latest` Release。
+   * 也可随时在 GitHub 仓库页面点击 **Actions → Sync Official Packages to Release → Run workflow** 手动触发同步。
+   * 详细的版本升级与新增 PHP 大版本开发规范已记录在仓库根目录的 [`AGENTS.md`](./AGENTS.md) 中，方便本人或其他人 / AI 助手直接按规范维护。
 
 
 ## 常用功能说明
