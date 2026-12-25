@@ -97,10 +97,11 @@ tar -xzf lnmp-lua-zend.tar.gz && cd lnmp
 5. **内存分配器**：直接回车默认 `1`（不安装），或按需选 `2`（Jemalloc）。
 6. 确认配置后按任意键开始自动编译安装（耗时约 15–40 分钟，视 VPS CPU 与网络而定）。
 
-#### 方式 B：无人值守一键安装（示例：Nginx 1.30.9 + 默认 MySQL + PHP 8.4.29）
+#### 方式 B：无人值守一键安装（示例：Nginx 1.30.9 + 默认 MySQL 二进制包 + PHP 8.4.29）
 ```bash
-LNMP_Auto="y" DBSelect="2" DB_Root_Password="请修改为你的强密码" InstallInnodb="y" PHPSelect="15" SelectMalloc="1" ./install.sh lnmp
+LNMP_Auto="y" DBSelect="2" Bin="y" DB_Root_Password="请修改为你的强密码" InstallInnodb="y" PHPSelect="15" SelectMalloc="1" ./install.sh lnmp
 ```
+> 提示：已默认开启 `Bin="y"`（x86_64 下 10 秒解压安装 MySQL 二进制包，免去 20–40 分钟源码编译）；如使用 **ARM64 / AWS Graviton** 机型，建议将 `DBSelect="2"` 改为 `DBSelect="5"`（MySQL 8.0，支持 ARM64 官方二进制包）。
 
 ### 第 5 步：验证安装与建站
 
@@ -255,9 +256,9 @@ MariaDB 10.11 | 11 | PHP 8.0.30 [EOL] | 11 | | | |
 
 然后设置无人值守参数并安装：
 
-`LNMP_Auto="y" DBSelect="2" DB_Root_Password="your_password" InstallInnodb="y" PHPSelect="15" SelectMalloc="1" ./install.sh lnmp`
+`LNMP_Auto="y" DBSelect="2" Bin="y" DB_Root_Password="your_password" InstallInnodb="y" PHPSelect="15" SelectMalloc="1" ./install.sh lnmp`
 
-(如果缺失参数的话还是会有要求选择缺失选项的提示；如需安装 PHP 8.5.14 或 PHP 8.6.1，将 `PHPSelect` 改为 `16` 或 `17` 即可)。
+(如果缺失参数的话还是会有要求选择缺失选项的提示；如需安装 PHP 8.5.14 或 PHP 8.6.1，将 `PHPSelect` 改为 `16` 或 `17` 即可；ARM64 机型建议 `DBSelect="5" Bin="y"` 安装 MySQL 8.0 二进制包)。
 
 ### 卸载
 * 卸载LNMP、LNMPA或LAMP可执行：`./uninstall.sh` 按提示选择即可卸载。

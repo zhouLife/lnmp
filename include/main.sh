@@ -44,7 +44,13 @@ Database_Selection()
                 Bin="n"
                 ;;
             *)
-                Bin="n"
+                if [ "${CheckMirror}" != "n" ]; then
+                    echo "Default install ${DB_Info[1]} Using Generic Binaries."
+                    Bin="y"
+                else
+                    echo "Default install ${DB_Info[1]} from Source."
+                    Bin="n"
+                fi
                 ;;
             esac
         else
@@ -316,6 +322,15 @@ Database_Selection()
     *)
         echo "No input,You will install ${DB_Info[1]}"
         DBSelect="2"
+        if [[ "${DB_ARCH}" = "x86_64" || "${DB_ARCH}" = "i686" ]] && [ "${CheckMirror}" != "n" ]; then
+            if [ -z "${Bin}" ]; then
+                echo "Default install ${DB_Info[1]} Using Generic Binaries."
+                Bin="y"
+            fi
+        else
+            [[ -z "${Bin}" ]] && Bin="n"
+        fi
+        ;;
     esac
 
     if [ "${Bin}" != "y" ] && [[ "${DBSelect}" =~ ^[5-6]|[8-9]|1[0-1]$ ]] && [ $(awk '/MemTotal/ {printf( "%d\n", $2 / 1024 )}' /proc/meminfo) -le 1024 ]; then
