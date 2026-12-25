@@ -45,9 +45,9 @@ jobs:
               if curl -fL --connect-timeout 20 --max-time 300 --retry 3 --retry-delay 3 -o "${dest}" "${url}"; then
                 if [ -s "${dest}" ]; then
                   case "${filename}" in
-                    *.tar.gz|*.tgz) gzip -t "${dest}" && ok=1 ;;
-                    *.tar.bz2)      bzip2 -t "${dest}" && ok=1 ;;
-                    *.tar.xz)       xz -t "${dest}" && ok=1 ;;
+                    *.tar.gz|*.tgz) if gzip -t "${dest}"; then ok=1; fi ;;
+                    *.tar.bz2)      if bzip2 -t "${dest}"; then ok=1; fi ;;
+                    *.tar.xz)       if xz -t "${dest}"; then ok=1; fi ;;
                     *)              ok=1 ;;
                   esac
                 fi
@@ -64,6 +64,7 @@ jobs:
           }
 
           # Load default versions from include/version.sh
+          DBSelect=""
           PHPSelect=15
           ApacheSelect=2
           source include/version.sh
